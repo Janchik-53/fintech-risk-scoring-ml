@@ -1,24 +1,21 @@
 import numpy as np
+from sklearn.base import BaseEstimator, TransformerMixin
 
 
-class CustomStandardScaler:
-    def __init__(self,eps:float = 1e-8):
+class CustomStandardScaler(BaseEstimator, TransformerMixin):
+
+    def __init__(self, eps: float = 1e-8):
         self.eps = eps
-        self.mean = None
-        self.scale = None#стандартное отклонение
 
-    def fit(self,X: np.ndarray):
-        self.mean = np.mean(X,axis = 0)
-        self.scale = np.std(X,axis = 0)
+    def fit(self, X: np.ndarray, y=None):
+        X = np.asarray(X, dtype=np.float64)
+        self.mean_ = np.mean(X, axis=0)
+        self.scale_ = np.std(X, axis=0)
         return self
 
-    def transform(self,X: np.ndarray) -> np.ndarray:
-        if self.mean is None:
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        if not hasattr(self, "mean_"):
             raise ValueError("Сначала запустите метод fit()")
-
-        return (X - self.mean)/(self.eps + self.scale)
-
-    def fit_transform(self,X: np.ndarray) -> np.ndarray:
-
-        return self.fit(X).transform(X)
+        X = np.asarray(X, dtype=np.float64)
+        return (X - self.mean_) / (self.eps + self.scale_)
 
